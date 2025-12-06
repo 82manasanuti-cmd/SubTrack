@@ -1,127 +1,119 @@
 /**
- * Core Philosophy: This ruleset enforces a strict user-ownership model where all data is private.
- * Each user can only access and manage their own data. There are no public or shared
- * collections, ensuring strong data isolation between users.
+ * Core Philosophy: This ruleset enforces a strict user-ownership model where all
+ * data is private to the user who created it. Access control is based on the
+ * authenticated user's UID matching the {userId} wildcard in the document path.
  *
- * Data Structure: All application data is nested under the `/users/{userId}` path.
- * This hierarchical structure creates a private data tree for each user, encompassing their
- * profile, subscriptions, payment methods, and categories. This design simplifies security
- * by tying all access control directly to the user's unique ID in the path.
+ * Data Structure: The data is organized hierarchically. A top-level `/users`
+ * collection contains individual user profile documents. All other user-specific
+ * data, such as their subscriptions, is stored in subcollections nested under
+ * their respective user document (e.g., /users/{userId}/subscriptions/{subscriptionId}).
  *
  * Key Security Decisions:
- * - Strict Ownership: All access is gated by matching the authenticated user's ID (`request.auth.uid`)
- *   with the `{userId}` wildcard in the document path.
- * - No Public Listing: Listing users at the root `/users` collection is explicitly disallowed
- *   to protect user privacy and prevent enumeration attacks.
- * - Path-Based Security: The rules rely on the document path for authorization, avoiding costly
- *   and slow `get()` calls to other documents.
- * - Data Integrity: On creation, documents in subcollections must contain a `userId` field that
- *   matches the parent user's ID. This field is immutable to prevent re-associating data
- *   with a different user.
+ * - User data is strictly segregated and private. A user can only ever access
+ *   documents under their own `/users/{their_uid}` path.
+ * - Listing documents in the top-level `/users` collection is explicitly disallowed
+ *   to prevent user enumeration and protect privacy.
+ * - The rules are designed to be performant and scalable by avoiding cross-document
+ *   `get()` calls for authorization, relying instead on the document path.
  *
- * Denormalization for Authorization: The data model is well-designed for this principle. Each
- * document in a user's subcollection (e.g., Subscription, PaymentMethod) contains a denormalized
- * `userId` field. This allows the rules to validate on write operations that the document is
- * being correctly associated with its owner, without needing extra reads.
+ * Denormalization for Authorization: The primary authorization mechanism is the document
+ * path itself (e.g., `/users/{userId}`), which contains the owner's UID. This avoids
+ * costly lookups. For the user's root document, we enforce that an `id` field within
+ * the document matches the document's ID (`userId`) to ensure relational integrity
+ * upon creation and prevent it from being changed later.
  *
- * Structural Segregation: The entire data structure is segregated by user at the top level
- * (`/users/{userId}`), which is the most secure and performant way to manage private user data.
+ * Structural Segregation: The data model naturally segregates private data by placing
+ * all user-specific information into subcollections under their unique user document.
+ * This is a secure and efficient way to manage user-owned data.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // Helper functions for reusable logic
+    // ------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
     function isSignedIn() {
       return request.auth != null;
     }
 
+    /**
+     * Checks if the currently authenticated user is the owner of a document,
+     * based on the userId from the document path.
+     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Use for update/delete to ensure the document exists before modification.
+    /**
+     * For update/delete operations, checks if the user is the owner AND the
+     * document already exists. This prevents modifying non-existent data.
+     */
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
 
-    // On create, validates that a subcollection document's internal `userId`
-    // field matches the owner's ID from the path.
-    function isCreatingOwnDocument(userId, resourceData) {
-      return resourceData.userId == userId;
+    /**
+     * On user profile creation, validates that the internal `id` field
+     * matches the document's path ID (the user's auth UID).
+     */
+    function hasValidUserId(userId) {
+      return request.resource.data.id == userId;
     }
-
-    // On update, validates that the critical `userId` ownership field is not changed.
-    function isOwnerIdUnchanged(resourceData) {
-      return resourceData.userId == resource.data.userId;
-    }
-
 
     /**
-     * @description Controls access to a user's own profile document.
+     * On user profile update, ensures the internal `id` field is immutable
+     * and cannot be changed after creation.
+     */
+    function hasImmutableUserId() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    // Collection Rules
+    // ------------------------------------
+
+    /**
+     * @description Manages user profile documents. A user can create their own
+     *   profile, and can only read, update, or delete their own document.
      * @path /users/{userId}
-     * @allow (create) An authenticated user creating their own profile document. auth.uid: "user_abc", path: /users/user_abc
-     * @allow (get) An authenticated user reading their own profile. auth.uid: "user_abc", path: /users/user_abc
-     * @deny (list) Any user, signed in or not, attempting to list all user profiles.
-     * @deny (update) A user trying to update another user's profile. auth.uid: "user_xyz", path: /users/user_abc
-     * @principle Restricts access to a user's own data tree and allows self-creation of a profile.
+     * @allow (create) A newly signed-up user creating their profile at `/users/user_abc`
+     *   where their auth UID is `user_abc`.
+     * @deny (list) Any user, signed-in or not, attempting to list all documents
+     *   in the `/users` collection.
+     * @deny (get) User `user_xyz` trying to read the profile at `/users/user_abc`.
+     * @principle Enforces user ownership and self-creation of profile documents.
+     *   It also validates relational integrity by ensuring the document's internal `id`
+     *   matches the path-based `userId`.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow create: if isOwner(userId) && hasValidUserId(userId);
+      allow update: if isExistingOwner(userId) && hasImmutableUserId();
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages access to subscriptions, which are private to each user.
+     * @description Manages a user's private list of subscriptions. Only the owner
+     *   of the parent user document can manage these subscriptions.
      * @path /users/{userId}/subscriptions/{subscriptionId}
-     * @allow (create) An authenticated user creating a subscription in their own space. auth.uid: "user_abc", path: /users/user_abc/subscriptions/sub_123
-     * @allow (list) An authenticated user listing all of their own subscriptions. auth.uid: "user_abc", path: /users/user_abc/subscriptions
-     * @deny (get) A user trying to read another user's subscription. auth.uid: "user_xyz", path: /users/user_abc/subscriptions/sub_123
-     * @deny (create) A user creating a subscription with a mismatched internal userId. auth.uid: "user_abc", data: { userId: "user_xyz" }
-     * @principle Enforces document ownership and validates relational integrity on writes.
+     * @allow (list) A signed-in user `user_abc` listing their own subscriptions
+     *   at `/users/user_abc/subscriptions`.
+     * @allow (create) User `user_abc` adding a new subscription document to
+     *   `/users/user_abc/subscriptions`.
+     * @deny (update) User `user_xyz` trying to modify a subscription at
+     *   `/users/user_abc/subscriptions/sub_123`.
+     * @principle Restricts access to a user's own private subcollection data
+     *   based on the ownership established in the path.
      */
     match /users/{userId}/subscriptions/{subscriptionId} {
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && isCreatingOwnDocument(userId, request.resource.data);
-      allow update: if isExistingOwner(userId) && isOwnerIdUnchanged(request.resource.data);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Manages access to payment methods, which are private to each user.
-     * @path /users/{userId}/paymentMethods/{paymentMethodId}
-     * @allow (create) An authenticated user creating a payment method in their own space. auth.uid: "user_abc", path: /users/user_abc/paymentMethods/pm_123
-     * @allow (list) An authenticated user listing all of their own payment methods. auth.uid: "user_abc", path: /users/user_abc/paymentMethods
-     * @deny (get) A user trying to read another user's payment method. auth.uid: "user_xyz", path: /users/user_abc/paymentMethods/pm_123
-     * @deny (create) A user creating a payment method with a mismatched internal userId. auth.uid: "user_abc", data: { userId: "user_xyz" }
-     * @principle Enforces document ownership and validates relational integrity on writes.
-     */
-    match /users/{userId}/paymentMethods/{paymentMethodId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && isCreatingOwnDocument(userId, request.resource.data);
-      allow update: if isExistingOwner(userId) && isOwnerIdUnchanged(request.resource.data);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Manages access to subscription categories, which are private to each user.
-     * @path /users/{userId}/categories/{categoryId}
-     * @allow (create) An authenticated user creating a category in their own space. auth.uid: "user_abc", path: /users/user_abc/categories/cat_123
-     * @allow (list) An authenticated user listing all of their own categories. auth.uid: "user_abc", path: /users/user_abc/categories
-     * @deny (get) A user trying to read another user's category. auth.uid: "user_xyz", path: /users/user_abc/categories/cat_123
-     * @deny (create) A user creating a category with a mismatched internal userId. auth.uid: "user_abc", data: { userId: "user_xyz" }
-     * @principle Enforces document ownership and validates relational integrity on writes.
-     */
-    match /users/{userId}/categories/{categoryId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && isCreatingOwnDocument(userId, request.resource.data);
-      allow update: if isExistingOwner(userId) && isOwnerIdUnchanged(request.resource.data);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
   }

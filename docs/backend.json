@@ -1,142 +1,36 @@
 {
   "entities": {
-    "Subscription": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Subscription",
-      "type": "object",
-      "description": "Represents a user's subscription to a service.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Subscription entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Subscription)"
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the subscription service (e.g., Netflix, Spotify)."
-        },
-        "price": {
-          "type": "number",
-          "description": "The price of the subscription."
-        },
-        "billingCycle": {
-          "type": "string",
-          "description": "The billing cycle of the subscription (e.g., monthly, yearly)."
-        },
-        "renewalDate": {
-          "type": "string",
-          "description": "The next renewal date of the subscription.",
-          "format": "date-time"
-        },
-        "paymentMethodId": {
-          "type": "string",
-          "description": "Reference to PaymentMethod. (Relationship: PaymentMethod 1:N Subscription)"
-        },
-        "categoryId": {
-          "type": "string",
-          "description": "Reference to Category. (Relationship: Category 1:N Subscription)"
-        },
-        "isFreeTrial": {
-          "type": "boolean",
-          "description": "Indicates if the subscription is a free trial."
-        },
-        "freeTrialEndDate": {
-          "type": "string",
-          "description": "The end date of the free trial, if applicable.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "name",
-        "price",
-        "billingCycle",
-        "renewalDate",
-        "paymentMethodId",
-        "categoryId"
-      ]
-    },
     "User": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user of the application.",
+      "description": "Represents a user of the SubTrack application.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the User entity."
+          "description": "Unique identifier for the user entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's chosen username for login."
         },
         "email": {
           "type": "string",
-          "description": "The user's email address.",
+          "description": "The user's email address, also used for login.",
           "format": "email"
         }
       },
       "required": [
         "id",
+        "username",
         "email"
-      ]
-    },
-    "PaymentMethod": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "PaymentMethod",
-      "type": "object",
-      "description": "Represents a payment method used for subscriptions.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the PaymentMethod entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N PaymentMethod)"
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the payment method (e.g., Visa, Mastercard, PayPal)."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "name"
-      ]
-    },
-    "Category": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Category",
-      "type": "object",
-      "description": "Represents a category for subscriptions (e.g., Entertainment, Utilities).",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Category entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Category)"
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the category."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "name"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous",
-      "google.com"
+      "anonymous"
     ]
   },
   "firestore": {
@@ -144,15 +38,15 @@
       {
         "path": "/users/{userId}",
         "definition": {
-          "entityName": "User",
+          "entityName": "user",
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profiles.  Authorization is based on matching {userId} with request.auth.uid.",
+          "description": "Stores user profile information. The 'userId' parameter corresponds to the Firebase Auth UID. Serves as the root for user-owned data. Includes denormalized 'userId' as 'ownerId' for authorization independence.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "The unique identifier for the user, matching the Firebase Auth UID."
             }
           ]
         }
@@ -160,15 +54,15 @@
       {
         "path": "/users/{userId}/subscriptions/{subscriptionId}",
         "definition": {
-          "entityName": "Subscription",
+          "entityName": "subscription",
           "schema": {
             "$ref": "#/backend/entities/Subscription"
           },
-          "description": "Stores subscriptions owned by a specific user. Includes 'userId' for authorization independence.",
+          "description": "Stores subscription data for each user. The 'userId' parameter corresponds to the Firebase Auth UID, establishing ownership.  Authorization depends solely on the path.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "The unique identifier for the user who owns the subscription."
             },
             {
               "name": "subscriptionId",
@@ -176,48 +70,8 @@
             }
           ]
         }
-      },
-      {
-        "path": "/users/{userId}/paymentMethods/{paymentMethodId}",
-        "definition": {
-          "entityName": "PaymentMethod",
-          "schema": {
-            "$ref": "#/backend/entities/PaymentMethod"
-          },
-          "description": "Stores payment methods owned by a specific user. Includes 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "paymentMethodId",
-              "description": "The unique identifier for the payment method."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/categories/{categoryId}",
-        "definition": {
-          "entityName": "Category",
-          "schema": {
-            "$ref": "#/backend/entities/Category"
-          },
-          "description": "Stores categories owned by a specific user. Includes 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "categoryId",
-              "description": "The unique identifier for the category."
-            }
-          ]
-        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support the required QAPs (Rules are not Filters) and maintain data integrity. Authorization Independence is achieved through path-based ownership, avoiding the need for `get()` calls in security rules. Path-based ownership inherently supports QAPs as listing operations can be securely scoped to a user's data without filtering based on data content. The structure facilitates secure and efficient access control. By structuring user-specific data under `/users/{userId}`, we ensure that only the authenticated user has access to their data. This structure extends to subscriptions, payment methods, and categories, all residing under the user's document to maintain a clear ownership hierarchy. This approach ensures data isolation and simplifies security rules, as authorization checks primarily rely on matching the `request.auth.uid` with the `userId` in the document path or within the document itself."
+    "reasoning": "The Firestore structure prioritizes authorization independence and simplifies security rules. User data is stored under `/users/{userId}`.  This structure supports path-based ownership, making security rules straightforward. Subscriptions are stored as a subcollection of users `/users/{userId}/subscriptions/{subscriptionId}`. This allows each user to manage their own subscriptions independently. This design ensures authorization independence, eliminating the need for `get()` calls in security rules. It supports the QAP (Rules Are Not Filters) principle, as listing subscriptions only requires checking the authenticated user's ID against the path. It maintains clarity of intent and supports the integrity of ownership."
   }
 }
