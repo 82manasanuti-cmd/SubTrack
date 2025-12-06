@@ -64,5 +64,23 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Credit Card **** 5678',
     category: 'Entertainment',
     isFreeTrial: true,
-  }
+  },
+  {
+    id: '8',
+    name: 'YouTube Premium',
+    price: 129,
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-09-05'),
+    paymentMethod: 'Credit Card **** 1234',
+    category: 'Entertainment',
+  },
+  {
+    id: '9',
+    name: 'Duolingo',
+    price: 499,
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-09-10'),
+    paymentMethod: 'Google Play',
+    category: 'Work',
+  },
 ];
