@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label"
 export default function LoginPage() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="mx-auto max-w-sm">
+      <Card className="mx-auto max-w-sm bg-card text-card-foreground">
         <CardHeader>
           <CardTitle className="text-2xl">Login</CardTitle>
           <CardDescription>

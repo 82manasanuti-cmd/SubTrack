@@ -1,5 +1,4 @@
 
-
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import {
@@ -45,7 +44,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 export default function SignupPage() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="mx-auto max-w-sm">
+      <Card className="mx-auto max-w-sm bg-card text-card-foreground">
         <CardHeader>
           <CardTitle className="text-xl">Sign Up</CardTitle>
           <CardDescription>

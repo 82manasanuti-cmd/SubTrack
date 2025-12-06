@@ -103,7 +103,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
       <header className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-3">
             <Sparkles className="w-8 h-8 text-primary" />
-            <h1 className="text-3xl font-bold text-gray-800 dark:text-white font-headline">SubTrack</h1>
+            <h1 className="text-3xl font-bold text-foreground font-headline">SubTrack</h1>
         </div>
         <div className="flex items-center gap-2">
            <Button variant="outline" onClick={handleAnalyzeSubscriptions} disabled={isAnalyzing}>
@@ -221,11 +221,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
           </Card>
           <div className="md:col-span-2 grid gap-6">
             <Card>
-              <CardHeader>
-                <CardTitle>Subscription Calendar</CardTitle>
-                <CardDescription>Your upcoming renewal dates.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex justify-center p-0">
+               <CardContent className="p-0">
                 <Calendar
                   mode="single"
                   selected={selectedDate}
@@ -233,8 +229,26 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                   modifiers={{ renewal: renewalDates }}
                   modifiersStyles={{
                     renewal: {
-                      color: 'hsl(var(--primary-foreground))',
+                      color: 'hsl(var(--background))',
+                      backgroundColor: 'hsl(var(--foreground))',
+                    },
+                    today: {
+                      color: 'hsl(var(--background))',
                       backgroundColor: 'hsl(var(--primary))',
+                    }
+                  }}
+                  styles={{
+                    head_cell: {
+                      width: '40px',
+                      textTransform: 'uppercase',
+                      fontSize: '0.8rem'
+                    },
+                    cell: {
+                      width: '40px',
+                    },
+                    day: {
+                       width: '40px',
+                       height: '40px'
                     },
                   }}
                   className="rounded-md"
