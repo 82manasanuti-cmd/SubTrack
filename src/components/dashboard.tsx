@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -17,6 +18,19 @@ import { useToast } from '@/hooks/use-toast';
 import { analyzeFreeTrials } from '@/lib/actions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+
+const logoIdMap: Record<string, string> = {
+  'Netflix': 'netflix',
+  'Spotify Premium': 'spotify',
+  'Adobe Creative Cloud': 'adobe',
+  'iCloud+ 200GB': 'icloud',
+  'Planet Fitness': 'planetfitness',
+  'Disney+ (Annual)': 'disneyplus',
+  'HBO Max Trial': 'hbo',
+  'YouTube Premium': 'youtube',
+  'Duolingo': 'duolingo',
+};
+
 
 export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subscription[] }) {
   const [subscriptions, setSubscriptions] = React.useState<Subscription[]>(initialSubscriptions);
@@ -201,7 +215,8 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
               </TableHeader>
               <TableBody>
                 {subscriptions.map(sub => {
-                  const logo = PlaceHolderImages.find(p => p.id === sub.name.toLowerCase().replace(/[\\s+]/g, ''));
+                  const logoId = logoIdMap[sub.name];
+                  const logo = PlaceHolderImages.find(p => p.id === logoId);
                   const daysUntilRenewal = differenceInDays(sub.renewalDate, new Date());
                   const priceIncreased = sub.previousPrice && sub.price > sub.previousPrice;
                   const priceDecreased = sub.previousPrice && sub.price < sub.previousPrice;
@@ -212,7 +227,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-3">
                           {logo ? (
-                            <Image src={logo.imageUrl} alt={logo.description} width={40} height={40} className="rounded-md" data-ai-hint={logo.imageHint} />
+                            <Image src={logo.imageUrl} alt={logo.description} width={40} height={40} className="rounded-md object-contain" data-ai-hint={logo.imageHint} />
                           ) : (
                             <div className="w-10 h-10 bg-muted rounded-md flex items-center justify-center">
                                <CategoryIcon category={sub.category} className="w-5 h-5 text-muted-foreground" />
