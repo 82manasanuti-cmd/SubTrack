@@ -64,8 +64,11 @@ export default function SignupPage() {
     try {
       await signInWithPopup(auth, provider);
       // The useEffect above will handle the redirect
-    } catch (error) {
-      console.error("Error signing in with Google: ", error);
+    } catch (error: any) {
+      // Don't log an error if the user cancels the popup
+      if (error.code !== 'auth/cancelled-popup-request') {
+        console.error("Error signing in with Google: ", error);
+      }
       setIsLoading(false);
     }
   };
