@@ -21,8 +21,8 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useHydrationSafeDate } from '@/hooks/use-hydration-safe-date';
 
 const logoIdMap: Record<string, string> = {
-  'Netflix': 'netflix',
-  'Spotify Premium': 'spotify',
+  'Netflix': 'netflix-4',
+  'Spotify Premium': 'spotify-2',
   'Adobe Creative Cloud': 'adobe-creative-cloud-2020',
   'iCloud+ 200GB': 'icloud-1',
   'Planet Fitness': 'planet-fitness',
