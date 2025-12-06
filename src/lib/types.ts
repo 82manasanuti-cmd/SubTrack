@@ -7,6 +7,7 @@ export type Subscription = {
   renewalDate: Date;
   paymentMethod: string;
   category: 'Entertainment' | 'Work' | 'Lifestyle' | 'Utilities' | 'Other' | 'Education';
+  usage?: 'most' | 'minimal' | 'least';
   isFreeTrial?: boolean;
   autoExpiryAlert?: string;
 };

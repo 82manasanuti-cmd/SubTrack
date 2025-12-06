@@ -1,4 +1,3 @@
-
 import type { Subscription } from './types';
 
 export const initialSubscriptions: Subscription[] = [
@@ -11,6 +10,7 @@ export const initialSubscriptions: Subscription[] = [
     renewalDate: new Date('2024-08-15'),
     paymentMethod: 'Credit Card **** 1234',
     category: 'Entertainment',
+    usage: 'most',
   },
   {
     id: '2',
@@ -20,6 +20,7 @@ export const initialSubscriptions: Subscription[] = [
     renewalDate: new Date('2024-08-20'),
     paymentMethod: 'PayPal',
     category: 'Entertainment',
+    usage: 'most',
   },
   {
     id: '3',
@@ -29,6 +30,7 @@ export const initialSubscriptions: Subscription[] = [
     renewalDate: new Date('2024-08-05'),
     paymentMethod: 'Credit Card **** 5678',
     category: 'Work',
+    usage: 'minimal',
   },
   {
     id: '4',
@@ -39,6 +41,7 @@ export const initialSubscriptions: Subscription[] = [
     renewalDate: new Date('2024-08-28'),
     paymentMethod: 'Apple ID Balance',
     category: 'Utilities',
+    usage: 'most',
   },
   {
     id: '5',
@@ -48,6 +51,7 @@ export const initialSubscriptions: Subscription[] = [
     renewalDate: new Date('2024-09-01'),
     paymentMethod: 'Bank Account **** 9012',
     category: 'Lifestyle',
+    usage: 'least',
   },
   {
     id: '6',
@@ -57,6 +61,7 @@ export const initialSubscriptions: Subscription[] = [
     renewalDate: new Date('2025-01-10'),
     paymentMethod: 'Credit Card **** 1234',
     category: 'Entertainment',
+    usage: 'minimal',
   },
   {
     id: '7',
@@ -76,6 +81,7 @@ export const initialSubscriptions: Subscription[] = [
     renewalDate: new Date('2024-09-05'),
     paymentMethod: 'Credit Card **** 1234',
     category: 'Entertainment',
+    usage: 'most',
   },
   {
     id: '9',
@@ -85,5 +91,6 @@ export const initialSubscriptions: Subscription[] = [
     renewalDate: new Date('2024-09-10'),
     paymentMethod: 'Google Play',
     category: 'Education',
+    usage: 'least',
   },
 ];

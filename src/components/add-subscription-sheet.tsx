@@ -35,6 +35,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Checkbox } from './ui/checkbox';
 import type { Subscription } from '@/lib/types';
+import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -43,6 +44,7 @@ const formSchema = z.object({
   renewalDate: z.date(),
   paymentMethod: z.string().min(2, { message: 'Payment method is required.' }),
   category: z.enum(['Entertainment', 'Work', 'Lifestyle', 'Utilities', 'Education', 'Other']),
+  usage: z.enum(['most', 'minimal', 'least']).optional(),
   isFreeTrial: z.boolean().default(false),
 });
 
@@ -82,7 +84,7 @@ export function AddSubscriptionSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-lg">
+      <SheetContent className="sm:max-w-lg overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Add a New Subscription</SheetTitle>
           <SheetDescription>
@@ -195,6 +197,42 @@ export function AddSubscriptionSheet({
                       <SelectItem value="Other">Other</SelectItem>
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="usage"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>Usage Level</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex space-x-2"
+                    >
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="most" />
+                        </FormControl>
+                        <FormLabel className="font-normal">Most</FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="minimal" />
+                        </FormControl>
+                        <FormLabel className="font-normal">Minimal</FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="least" />
+                        </FormControl>
+                        <FormLabel className="font-normal">Least</FormLabel>
+                      </FormItem>
+                    </RadioGroup>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

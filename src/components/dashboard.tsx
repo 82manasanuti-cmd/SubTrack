@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { format, differenceInDays, isBefore } from 'date-fns';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 import { AddSubscriptionSheet } from './add-subscription-sheet';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
@@ -90,6 +90,12 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
      });
      return Object.entries(categories).map(([name, total]) => ({ name, total })).filter(c => c.total > 0).sort((a,b) => b.total - a.total);
   }, [subscriptions]);
+
+  const usageColorMap = {
+    most: 'bg-green-500',
+    minimal: 'bg-yellow-500',
+    least: 'bg-red-500',
+  };
 
   return (
     <TooltipProvider>
@@ -183,9 +189,14 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                                <CategoryIcon category={sub.category} className="w-5 h-5 text-muted-foreground" />
                             </div>
                           )}
-                          <div className='flex flex-col'>
-                              <span>{sub.name}</span>
-                              {sub.isFreeTrial && <Badge variant="secondary" className="w-fit mt-1">Free Trial</Badge>}
+                          <div className='flex items-center gap-2'>
+                              {sub.usage && (
+                                <span className={cn('h-2.5 w-2.5 rounded-full', usageColorMap[sub.usage])}></span>
+                              )}
+                              <div className='flex flex-col'>
+                                  <span>{sub.name}</span>
+                                  {sub.isFreeTrial && <Badge variant="secondary" className="w-fit mt-1">Free Trial</Badge>}
+                              </div>
                           </div>
                         </div>
                       </TableCell>
