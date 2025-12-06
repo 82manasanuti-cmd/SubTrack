@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { getAuth, GoogleAuthProvider, signInWithPopup, UserCredential } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, UserCredential } from "firebase/auth";
 import { useAuth, useFirestore } from "@/firebase";
 import { doc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
@@ -106,7 +106,7 @@ export default function SignupPage() {
           </Button>
           <div className="mt-4 text-center text-sm">
             Already have an account?{" "}
-            <Link href="/" className="underline">
+            <Link href="/login" className="underline">
               Login
             </Link>
           </div>
