@@ -48,27 +48,24 @@ export default function ForgotPasswordPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {!message ? (
-            <form onSubmit={handleResetPassword} className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-destructive text-sm">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Reset Email"}
-              </Button>
-            </form>
-          ) : (
-            <p className="text-sm text-center text-foreground">{message}</p>
-          )}
+          <form onSubmit={handleResetPassword} className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="m@example.com"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            {error && <p className="text-destructive text-sm">{error}</p>}
+            {message && <p className="text-sm text-center text-foreground">{message}</p>}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Reset Email"}
+            </Button>
+          </form>
           <div className="mt-4 text-center text-sm">
             Remembered your password?{" "}
             <Link href="/login" className="underline">
