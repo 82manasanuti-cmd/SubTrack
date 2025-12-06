@@ -34,7 +34,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '3',
     name: 'Adobe Creative Cloud',
-    price: 599,
+    price: 1299,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-05'),
     paymentMethod: 'Credit Card **** 5678',
@@ -68,7 +68,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '6',
     name: 'Disney+ (Annual)',
-    price: 1499,
+    price: 999,
     previousPrice: 1599,
     billingCycle: 'yearly',
     renewalDate: new Date('2025-01-10'),
@@ -82,7 +82,7 @@ export const initialSubscriptions: Subscription[] = [
     name: 'HBO Max Trial',
     price: 0,
     billingCycle: 'monthly',
-    renewalDate: new Date(new Date().setDate(new Date().getDate() + 5)),
+    renewalDate: new Date('2024-07-30'),
     paymentMethod: 'Credit Card **** 5678',
     category: 'Entertainment',
     isFreeTrial: true,
@@ -102,7 +102,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '9',
     name: 'Duolingo',
-    price: 1199,
+    price: 799,
     billingCycle: 'yearly',
     renewalDate: new Date('2024-09-10'),
     paymentMethod: 'Google Play',

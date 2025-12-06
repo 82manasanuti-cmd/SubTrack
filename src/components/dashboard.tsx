@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { analyzeFreeTrials } from '@/lib/actions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { useHydrationSafeDate } from '@/hooks/use-hydration-safe-date';
 
 const logoIdMap: Record<string, string> = {
   'Netflix': 'netflix',
@@ -37,6 +38,8 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const { toast } = useToast();
+  const safeToday = useHydrationSafeDate(new Date());
+
 
   const handleAddSubscription = (newSubscription: Omit<Subscription, 'id' | 'status'>) => {
     setSubscriptions(prev => [...prev, { ...newSubscription, id: crypto.randomUUID(), status: 'active' }].sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()));
@@ -112,13 +115,13 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const yearlyTotalCalculated = monthlyTotal * 12;
 
   const upcomingRenewals = React.useMemo(() => {
-    const now = new Date();
+    if (!safeToday) return [];
     return subscriptions
       .filter(sub => sub.status !== 'paused')
-      .map(sub => ({...sub, daysUntilRenewal: differenceInDays(sub.renewalDate, now)}))
-      .filter(sub => sub.daysUntilRenewal <= 30 && isBefore(now, sub.renewalDate))
+      .map(sub => ({...sub, daysUntilRenewal: differenceInDays(sub.renewalDate, safeToday)}))
+      .filter(sub => sub.daysUntilRenewal <= 30 && isBefore(safeToday, sub.renewalDate))
       .sort((a, b) => a.daysUntilRenewal - b.daysUntilRenewal);
-  }, [subscriptions]);
+  }, [subscriptions, safeToday]);
   
   const expenseByCategory = React.useMemo(() => {
      const categories: Record<string, number> = { Entertainment: 0, Work: 0, Lifestyle: 0, Utilities: 0, Education: 0, Other: 0 };
@@ -217,7 +220,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                 {subscriptions.map(sub => {
                   const logoId = logoIdMap[sub.name];
                   const logo = PlaceHolderImages.find(p => p.id === logoId);
-                  const daysUntilRenewal = differenceInDays(sub.renewalDate, new Date());
+                  const daysUntilRenewal = safeToday ? differenceInDays(sub.renewalDate, safeToday) : null;
                   const priceIncreased = sub.previousPrice && sub.price > sub.previousPrice;
                   const priceDecreased = sub.previousPrice && sub.price < sub.previousPrice;
                   const isPaused = sub.status === 'paused';
@@ -307,7 +310,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                       <TableCell className="text-right">
                         <div className='flex flex-col items-end'>
                           <span>{format(sub.renewalDate, 'MMM dd, yyyy')}</span>
-                          {daysUntilRenewal >= 0 && daysUntilRenewal <= 7 && !isPaused && (
+                          {daysUntilRenewal !== null && daysUntilRenewal >= 0 && daysUntilRenewal <= 7 && !isPaused && (
                               <span className='text-xs text-destructive flex items-center gap-1'><AlertCircle className="w-3 h-3"/>Renews in {daysUntilRenewal} days</span>
                           )}
                            {sub.autoExpiryAlert && !isPaused && (
