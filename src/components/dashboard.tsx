@@ -38,7 +38,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const { toast } = useToast();
-  const safeToday = useHydrationSafeDate(new Date());
+  const safeToday = useHydrationSafeDate();
 
 
   const handleAddSubscription = (newSubscription: Omit<Subscription, 'id' | 'status'>) => {
@@ -309,7 +309,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                       </TableCell>
                       <TableCell className="text-right">
                         <div className='flex flex-col items-end'>
-                          <span>{format(sub.renewalDate, 'MMM dd, yyyy')}</span>
+                          <span>{safeToday ? format(sub.renewalDate, 'MMM dd, yyyy') : ''}</span>
                           {daysUntilRenewal !== null && daysUntilRenewal >= 0 && daysUntilRenewal <= 7 && !isPaused && (
                               <span className='text-xs text-destructive flex items-center gap-1'><AlertCircle className="w-3 h-3"/>Renews in {daysUntilRenewal} days</span>
                           )}
