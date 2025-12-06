@@ -12,7 +12,7 @@ export type CalendarProps = DayPickerSingleProps
 function Calendar({
   className,
   classNames,
-  showOutsideDays = false,
+  showOutsideDays = true,
   ...props
 }: CalendarProps) {
   return (

@@ -7,13 +7,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2 } from 'lucide-react';
-import { format, differenceInDays, isBefore, addMonths, addYears } from 'date-fns';
+import { format, differenceInDays, isBefore } from 'date-fns';
 import { formatCurrency } from '@/lib/utils';
 import { AddSubscriptionSheet } from './add-subscription-sheet';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { CategoryIcon } from './icons';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, LabelList } from 'recharts';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeFreeTrials } from '@/lib/actions';
@@ -60,7 +59,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
     }
   };
 
-  const { monthlyTotal, yearlyTotal } = React.useMemo(() => {
+  const { monthlyTotal } = React.useMemo(() => {
     return subscriptions.reduce(
       (acc, sub) => {
         if (!sub.isFreeTrial) {
@@ -69,7 +68,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
         }
         return acc;
       },
-      { monthlyTotal: 0, yearlyTotal: 0 }
+      { monthlyTotal: 0 }
     );
   }, [subscriptions]);
   
@@ -155,136 +154,95 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
             </CardContent>
           </Card>
         </div>
+        
+        <Card>
+          <Calendar
+            mode="single"
+            selected={selectedDate}
+            onSelect={setSelectedDate}
+            modifiers={{ renewal: renewalDates }}
+            modifiersClassNames={{
+              renewal: 'bg-primary text-primary-foreground',
+              today: 'bg-accent text-accent-foreground',
+            }}
+            className="p-0"
+            classNames={{
+              months: "flex flex-col sm:flex-row",
+              month: "space-y-4 w-full",
+              table: "w-full border-collapse",
+              head_row: "flex border-b",
+              head_cell: "text-muted-foreground w-full text-center font-normal text-sm p-2",
+              row: "flex w-full mt-2",
+              cell: "h-24 w-full text-center text-sm p-1 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20 border",
+              day: 'h-full w-full p-1 font-normal aria-selected:opacity-100 flex justify-end',
+              day_selected: 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground rounded-full',
+              day_today: 'bg-accent text-accent-foreground rounded-full',
+            }}
+          />
+        </Card>
 
-        <div className="grid md:grid-cols-5 gap-6">
-          <Card className="md:col-span-3">
-            <CardHeader>
-              <CardTitle>All Subscriptions</CardTitle>
-              <CardDescription>Here is a list of all your active subscriptions.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
-                    <TableHead className="text-right">Renewal Date</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {subscriptions.map(sub => {
-                    const logo = PlaceHolderImages.find(p => p.id === sub.name.toLowerCase().replace(/[\s+]/g, ''));
-                    const daysUntilRenewal = differenceInDays(sub.renewalDate, new Date());
-                    
-                    return (
-                      <TableRow key={sub.id}>
-                        <TableCell className="font-medium">
-                          <div className="flex items-center gap-3">
-                            {logo ? (
-                              <Image src={logo.imageUrl} alt={logo.description} width={40} height={40} className="rounded-md" data-ai-hint={logo.imageHint} />
-                            ) : (
-                              <div className="w-10 h-10 bg-muted rounded-md flex items-center justify-center">
-                                 <CategoryIcon category={sub.category} className="w-5 h-5 text-muted-foreground" />
-                              </div>
-                            )}
-                            <div className='flex flex-col'>
-                                <span>{sub.name}</span>
-                                {sub.isFreeTrial && <Badge variant="secondary" className="w-fit mt-1">Free Trial</Badge>}
+        <Card>
+          <CardHeader>
+            <CardTitle>All Subscriptions</CardTitle>
+            <CardDescription>Here is a list of all your active subscriptions.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead className="text-right">Renewal Date</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {subscriptions.map(sub => {
+                  const logo = PlaceHolderImages.find(p => p.id === sub.name.toLowerCase().replace(/[\s+]/g, ''));
+                  const daysUntilRenewal = differenceInDays(sub.renewalDate, new Date());
+                  
+                  return (
+                    <TableRow key={sub.id}>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-3">
+                          {logo ? (
+                            <Image src={logo.imageUrl} alt={logo.description} width={40} height={40} className="rounded-md" data-ai-hint={logo.imageHint} />
+                          ) : (
+                            <div className="w-10 h-10 bg-muted rounded-md flex items-center justify-center">
+                               <CategoryIcon category={sub.category} className="w-5 h-5 text-muted-foreground" />
                             </div>
+                          )}
+                          <div className='flex flex-col'>
+                              <span>{sub.name}</span>
+                              {sub.isFreeTrial && <Badge variant="secondary" className="w-fit mt-1">Free Trial</Badge>}
                           </div>
-                        </TableCell>
-                         <TableCell>
-                           <Badge variant="outline" className="flex items-center gap-2 w-fit">
-                            <CategoryIcon category={sub.category} className="w-3.5 h-3.5" />
-                            {sub.category}
-                           </Badge>
-                         </TableCell>
-                        <TableCell className="text-right">{formatCurrency(sub.price)}<span className='text-muted-foreground'>/{sub.billingCycle === 'monthly' ? 'mo' : 'yr'}</span></TableCell>
-                        <TableCell className="text-right">
-                          <div className='flex flex-col items-end'>
-                            <span>{format(sub.renewalDate, 'MMM dd, yyyy')}</span>
-                            {daysUntilRenewal >= 0 && daysUntilRenewal <= 7 && (
-                                <span className='text-xs text-destructive flex items-center gap-1'><AlertCircle className="w-3 h-3"/>Renews in {daysUntilRenewal} days</span>
-                            )}
-                             {sub.autoExpiryAlert && (
-                                <span className='text-xs text-amber-600 flex items-center gap-1'><FileWarning className="w-3 h-3"/>Alert set</span>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-          <div className="md:col-span-2 grid gap-6">
-            <Card>
-               <CardContent className="p-0">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={setSelectedDate}
-                  modifiers={{ renewal: renewalDates }}
-                  modifiersStyles={{
-                    renewal: {
-                      color: 'hsl(var(--background))',
-                      backgroundColor: 'hsl(var(--foreground))',
-                    },
-                    today: {
-                      color: 'hsl(var(--background))',
-                      backgroundColor: 'hsl(var(--primary))',
-                    }
-                  }}
-                  styles={{
-                    head_cell: {
-                      width: '40px',
-                      textTransform: 'uppercase',
-                      fontSize: '0.8rem'
-                    },
-                    cell: {
-                      width: '40px',
-                    },
-                    day: {
-                       width: '40px',
-                       height: '40px'
-                    },
-                  }}
-                  className="rounded-md"
-                />
-              </CardContent>
-            </Card>
-             <Card>
-              <CardHeader>
-                <CardTitle>Expense by Category</CardTitle>
-                <CardDescription>Your monthly spending distribution.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                 {expenseByCategory.length > 0 ? (
-                   <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={expenseByCategory} layout="vertical" margin={{ left: 10, right: 50 }}>
-                        <XAxis type="number" hide />
-                        <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} width={80} />
-                        <Bar dataKey="total" radius={[0, 4, 4, 0]} fill="hsl(var(--primary))">
-                          <LabelList 
-                              dataKey="total" 
-                              position="right" 
-                              formatter={(value: number) => formatCurrency(value)}
-                              style={{ fill: 'hsl(var(--foreground))', fontSize: 12 }}
-                          />
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  ) : (
-                  <div className="flex items-center justify-center h-[300px] text-muted-foreground text-sm">
-                    <p>No expenses to display.</p>
-                  </div>
-                  )}
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+                        </div>
+                      </TableCell>
+                       <TableCell>
+                         <Badge variant="outline" className="flex items-center gap-2 w-fit">
+                          <CategoryIcon category={sub.category} className="w-3.5 h-3.5" />
+                          {sub.category}
+                         </Badge>
+                       </TableCell>
+                      <TableCell className="text-right">{formatCurrency(sub.price)}<span className='text-muted-foreground'>/{sub.billingCycle === 'monthly' ? 'mo' : 'yr'}</span></TableCell>
+                      <TableCell className="text-right">
+                        <div className='flex flex-col items-end'>
+                          <span>{format(sub.renewalDate, 'MMM dd, yyyy')}</span>
+                          {daysUntilRenewal >= 0 && daysUntilRenewal <= 7 && (
+                              <span className='text-xs text-destructive flex items-center gap-1'><AlertCircle className="w-3 h-3"/>Renews in {daysUntilRenewal} days</span>
+                          )}
+                           {sub.autoExpiryAlert && (
+                              <span className='text-xs text-amber-600 flex items-center gap-1'><FileWarning className="w-3 h-3"/>Alert set</span>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </main>
       <AddSubscriptionSheet
         open={isSheetOpen}
