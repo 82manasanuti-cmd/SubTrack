@@ -1,3 +1,4 @@
+
 import type { Subscription } from './types';
 
 export const initialSubscriptions: Subscription[] = [
@@ -21,7 +22,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '2',
     name: 'Spotify Premium',
-    price: 9.99,
+    price: 119,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-20'),
     paymentMethod: 'PayPal',
@@ -32,7 +33,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '3',
     name: 'Adobe Creative Cloud',
-    price: 52.99,
+    price: 1599,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-05'),
     paymentMethod: 'Credit Card **** 5678',
@@ -43,7 +44,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '4',
     name: 'iCloud+ 200GB',
-    price: 2.49,
+    price: 75,
     previousPrice: 2.99,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-28'),
@@ -55,7 +56,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '5',
     name: 'Planet Fitness',
-    price: 25,
+    price: 1500,
     billingCycle: 'monthly',
     renewalDate: new Date('2025-09-01'),
     paymentMethod: 'Bank Account **** 9012',
@@ -66,7 +67,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '6',
     name: 'Disney+ (Annual)',
-    price: 139.99,
+    price: 1499,
     billingCycle: 'yearly',
     renewalDate: new Date('2025-01-10'),
     paymentMethod: 'Credit Card **** 1234',
