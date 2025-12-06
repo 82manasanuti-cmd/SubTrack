@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "netflix",
+      "description": "Netflix logo",
+      "imageUrl": "https://images.unsplash.com/photo-1567446537708-ac4aa75c9c28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb2dvfGVufDB8fHx8MTc2NDk4OTYzNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo"
+    },
+    {
+      "id": "spotify",
+      "description": "Spotify logo",
+      "imageUrl": "https://images.unsplash.com/photo-1640080865185-0fa00cebf872?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxsb2dvJTIwbXVzaWN8ZW58MHx8fHwxNzY1MDI1ODY1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo music"
+    },
+    {
+      "id": "dropbox",
+      "description": "Dropbox logo",
+      "imageUrl": "https://images.unsplash.com/photo-1685901110199-f5faa54a1e23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxsb2dvJTIwY2xvdWR8ZW58MHx8fHwxNzY1MDI1ODY1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo cloud"
+    },
+    {
+      "id": "gym",
+      "description": "Generic gym logo",
+      "imageUrl": "https://images.unsplash.com/photo-1662386392805-573808794a21?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZHVtYmJlbGwlMjBmaXRuZXNzfGVufDB8fHx8MTc2NTAyNTg2Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "dumbbell fitness"
+    },
+    {
+      "id": "adobe",
+      "description": "Adobe Creative Cloud logo",
+      "imageUrl": "https://images.unsplash.com/photo-1655213675468-19558613ff75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxsb2dvJTIwZGVzaWdufGVufDB8fHx8MTc2NDk5MDMwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo design"
+    },
+    {
+      "id": "disneyplus",
+      "description": "Disney+ logo",
+      "imageUrl": "https://images.unsplash.com/photo-1755830806360-f0d49b40994b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsb2dvJTIwbW92aWV8ZW58MHx8fHwxNzY1MDI1ODY1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo movie"
+    },
+    {
+      "id": "icloud",
+      "description": "iCloud logo",
+      "imageUrl": "https://images.unsplash.com/photo-1673861147343-1516cafb90b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjbG91ZCUyMHN0b3JhZ2V8ZW58MHx8fHwxNzY1MDEyNTgxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cloud storage"
+    },
+    {
+      "id": "hbo",
+      "description": "HBO Max logo",
+      "imageUrl": "https://images.unsplash.com/photo-1761044590673-d9d6c7a63a99?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsb2dvJTIwZW50ZXJ0YWlubWVudHxlbnwwfHx8fDE3NjUwMjU4NjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo entertainment"
+    }
+  ]
 }

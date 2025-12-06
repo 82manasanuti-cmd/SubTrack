@@ -1,0 +1,68 @@
+import type { Subscription } from './types';
+
+export const initialSubscriptions: Subscription[] = [
+  {
+    id: '1',
+    name: 'Netflix',
+    price: 15.49,
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-08-15'),
+    paymentMethod: 'Credit Card **** 1234',
+    category: 'Entertainment',
+  },
+  {
+    id: '2',
+    name: 'Spotify Premium',
+    price: 9.99,
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-08-20'),
+    paymentMethod: 'PayPal',
+    category: 'Entertainment',
+  },
+  {
+    id: '3',
+    name: 'Adobe Creative Cloud',
+    price: 52.99,
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-08-05'),
+    paymentMethod: 'Credit Card **** 5678',
+    category: 'Work',
+  },
+  {
+    id: '4',
+    name: 'iCloud+ 200GB',
+    price: 2.99,
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-08-28'),
+    paymentMethod: 'Apple ID Balance',
+    category: 'Utilities',
+  },
+  {
+    id: '5',
+    name: 'Planet Fitness',
+    price: 25,
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-09-01'),
+    paymentMethod: 'Bank Account **** 9012',
+    category: 'Lifestyle',
+  },
+  {
+    id: '6',
+    name: 'Disney+ (Annual)',
+    price: 139.99,
+    billingCycle: 'yearly',
+    renewalDate: new Date('2025-01-10'),
+    paymentMethod: 'Credit Card **** 1234',
+    category: 'Entertainment',
+  },
+  {
+    id: '7',
+    name: 'HBO Max Trial',
+    price: 0,
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-08-10'),
+    paymentMethod: 'Credit Card **** 5678',
+    category: 'Entertainment',
+    isFreeTrial: true,
+  }
+];
