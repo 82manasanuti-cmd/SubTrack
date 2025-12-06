@@ -286,8 +286,10 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                         <div className="flex items-center justify-end gap-2">
                           {priceIncreased && (
                             <Tooltip>
-                              <TooltipTrigger>
-                                <ArrowUpCircle className="w-4 h-4 text-destructive" />
+                              <TooltipTrigger asChild>
+                                <button>
+                                  <ArrowUpCircle className="w-4 h-4 text-destructive" />
+                                </button>
                               </TooltipTrigger>
                               <TooltipContent>
                                 <p>Price increased from {formatCurrency(sub.previousPrice!)}</p>
@@ -296,8 +298,10 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                           )}
                            {priceDecreased && (
                             <Tooltip>
-                              <TooltipTrigger>
-                                <ArrowDownCircle className="w-4 h-4 text-emerald-500" />
+                              <TooltipTrigger asChild>
+                                <button>
+                                  <ArrowDownCircle className="w-4 h-4 text-emerald-500" />
+                                </button>
                               </TooltipTrigger>
                               <TooltipContent>
                                 <p>Price decreased from {formatCurrency(sub.previousPrice!)}</p>
