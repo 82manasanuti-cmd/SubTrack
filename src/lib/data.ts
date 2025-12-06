@@ -33,7 +33,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '3',
     name: 'Adobe Creative Cloud',
-    price: 2394,
+    price: 599,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-05'),
     paymentMethod: 'Credit Card **** 5678',
@@ -44,7 +44,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '4',
     name: 'iCloud+ 200GB',
-    price: 75,
+    price: 399,
     previousPrice: 2.99,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-28'),
@@ -56,7 +56,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '5',
     name: 'Planet Fitness',
-    price: 2000,
+    price: 799,
     billingCycle: 'monthly',
     renewalDate: new Date('2025-09-01'),
     paymentMethod: 'Bank Account **** 9012',
