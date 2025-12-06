@@ -1,10 +1,10 @@
-import { Clapperboard, Briefcase, Barbell, Wrench, Shapes, type LucideProps } from 'lucide-react';
+import { Clapperboard, Briefcase, Dumbbell, Wrench, Shapes, type LucideProps } from 'lucide-react';
 import type { Subscription } from '@/lib/types';
 
 const categoryIcons: Record<Subscription['category'], React.ElementType> = {
   Entertainment: Clapperboard,
   Work: Briefcase,
-  Lifestyle: Barbell,
+  Lifestyle: Dumbbell,
   Utilities: Wrench,
   Other: Shapes,
 };
