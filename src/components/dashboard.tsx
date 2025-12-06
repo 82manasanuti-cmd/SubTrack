@@ -17,12 +17,14 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, LabelList } from 'recharts';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeFreeTrials } from '@/lib/actions';
+import { Calendar } from '@/components/ui/calendar';
 
 export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subscription[] }) {
   const [subscriptions, setSubscriptions] = React.useState<Subscription[]>(initialSubscriptions);
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const { toast } = useToast();
+  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
 
   const handleAddSubscription = (newSubscription: Subscription) => {
     setSubscriptions(prev => [...prev, newSubscription].sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()));
@@ -90,6 +92,10 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
        }
      });
      return Object.entries(categories).map(([name, total]) => ({ name, total })).filter(c => c.total > 0).sort((a,b) => b.total - a.total);
+  }, [subscriptions]);
+
+  const renewalDates = React.useMemo(() => {
+    return subscriptions.map(sub => sub.renewalDate);
   }, [subscriptions]);
 
   return (
@@ -213,34 +219,57 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
               </Table>
             </CardContent>
           </Card>
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle>Expense by Category</CardTitle>
-              <CardDescription>Your monthly spending distribution.</CardDescription>
-            </CardHeader>
-            <CardContent>
-               {expenseByCategory.length > 0 ? (
-                 <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={expenseByCategory} layout="vertical" margin={{ left: 10, right: 50 }}>
-                      <XAxis type="number" hide />
-                      <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} width={80} />
-                      <Bar dataKey="total" radius={[0, 4, 4, 0]} fill="hsl(var(--primary))">
-                        <LabelList 
-                            dataKey="total" 
-                            position="right" 
-                            formatter={(value: number) => formatCurrency(value)}
-                            style={{ fill: 'hsl(var(--foreground))', fontSize: 12 }}
-                        />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                ) : (
-                <div className="flex items-center justify-center h-[300px] text-muted-foreground text-sm">
-                  <p>No expenses to display.</p>
-                </div>
-                )}
-            </CardContent>
-          </Card>
+          <div className="md:col-span-2 grid gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Subscription Calendar</CardTitle>
+                <CardDescription>Your upcoming renewal dates.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex justify-center">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={setSelectedDate}
+                  modifiers={{ renewal: renewalDates }}
+                  modifiersStyles={{
+                    renewal: {
+                      color: 'hsl(var(--primary-foreground))',
+                      backgroundColor: 'hsl(var(--primary))',
+                    },
+                  }}
+                  className="rounded-md border"
+                />
+              </CardContent>
+            </Card>
+             <Card>
+              <CardHeader>
+                <CardTitle>Expense by Category</CardTitle>
+                <CardDescription>Your monthly spending distribution.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                 {expenseByCategory.length > 0 ? (
+                   <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={expenseByCategory} layout="vertical" margin={{ left: 10, right: 50 }}>
+                        <XAxis type="number" hide />
+                        <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} width={80} />
+                        <Bar dataKey="total" radius={[0, 4, 4, 0]} fill="hsl(var(--primary))">
+                          <LabelList 
+                              dataKey="total" 
+                              position="right" 
+                              formatter={(value: number) => formatCurrency(value)}
+                              style={{ fill: 'hsl(var(--foreground))', fontSize: 12 }}
+                          />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                  <div className="flex items-center justify-center h-[300px] text-muted-foreground text-sm">
+                    <p>No expenses to display.</p>
+                  </div>
+                  )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </main>
       <AddSubscriptionSheet
@@ -251,3 +280,5 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
     </div>
   );
 }
+
+    
