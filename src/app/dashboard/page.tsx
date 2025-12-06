@@ -27,14 +27,15 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!isUserLoading && !user) {
-      router.push('/signup');
+      router.push('/');
     }
   }, [user, isUserLoading, router]);
 
   const handleLogout = async () => {
+    if (!auth) return;
     try {
       await signOut(auth);
-      router.push('/signup');
+      router.push('/');
     } catch (error) {
       console.error("Error signing out: ", error);
     }
