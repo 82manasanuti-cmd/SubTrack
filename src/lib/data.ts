@@ -1,3 +1,4 @@
+
 import type { Subscription } from './types';
 
 export const initialSubscriptions: Subscription[] = [
@@ -72,17 +73,17 @@ export const initialSubscriptions: Subscription[] = [
     name: 'YouTube Premium',
     price: 129,
     billingCycle: 'monthly',
-    renewalDate: new date('2024-09-05'),
-    paymentmethod: 'Credit Card **** 1234',
+    renewalDate: new Date('2024-09-05'),
+    paymentMethod: 'Credit Card **** 1234',
     category: 'Entertainment',
   },
   {
     id: '9',
     name: 'Duolingo',
     price: 499,
-    billingcycle: 'monthly',
-    renewaldate: new date('2024-09-10'),
-    paymentmethod: 'Google Play',
+    billingCycle: 'monthly',
+    renewalDate: new Date('2024-09-10'),
+    paymentMethod: 'Google Play',
     category: 'Education',
   },
 ];
