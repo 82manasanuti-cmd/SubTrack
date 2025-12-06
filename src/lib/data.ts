@@ -11,6 +11,7 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Credit Card **** 1234',
     category: 'Entertainment',
     usage: 'most',
+    status: 'active',
   },
   {
     id: '2',
@@ -21,6 +22,7 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'PayPal',
     category: 'Entertainment',
     usage: 'most',
+    status: 'active',
   },
   {
     id: '3',
@@ -31,6 +33,7 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Credit Card **** 5678',
     category: 'Work',
     usage: 'minimal',
+    status: 'active',
   },
   {
     id: '4',
@@ -42,6 +45,7 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Apple ID Balance',
     category: 'Utilities',
     usage: 'most',
+    status: 'active',
   },
   {
     id: '5',
@@ -52,6 +56,7 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Bank Account **** 9012',
     category: 'Lifestyle',
     usage: 'least',
+    status: 'active',
   },
   {
     id: '6',
@@ -62,6 +67,7 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Credit Card **** 1234',
     category: 'Entertainment',
     usage: 'minimal',
+    status: 'active',
   },
   {
     id: '7',
@@ -72,6 +78,7 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Credit Card **** 5678',
     category: 'Entertainment',
     isFreeTrial: true,
+    status: 'active',
   },
   {
     id: '8',
@@ -82,6 +89,7 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Credit Card **** 1234',
     category: 'Entertainment',
     usage: 'most',
+    status: 'active',
   },
   {
     id: '9',
@@ -92,5 +100,6 @@ export const initialSubscriptions: Subscription[] = [
     paymentMethod: 'Google Play',
     category: 'Education',
     usage: 'least',
+    status: 'active',
   },
 ];

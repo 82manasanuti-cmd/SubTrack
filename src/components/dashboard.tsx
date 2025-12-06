@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
+import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle, PauseCircle, PlayCircle } from 'lucide-react';
 import { format, differenceInDays, isBefore } from 'date-fns';
 import { formatCurrency, cn } from '@/lib/utils';
 import { AddSubscriptionSheet } from './add-subscription-sheet';
@@ -24,7 +24,17 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const { toast } = useToast();
 
   const handleAddSubscription = (newSubscription: Subscription) => {
-    setSubscriptions(prev => [...prev, newSubscription].sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()));
+    setSubscriptions(prev => [...prev, { ...newSubscription, status: 'active' }].sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()));
+  };
+
+  const handlePauseToggle = (id: string) => {
+    setSubscriptions(prev =>
+      prev.map(sub =>
+        sub.id === id
+          ? { ...sub, status: sub.status === 'paused' ? 'active' : 'paused' }
+          : sub
+      )
+    );
   };
   
   const handleAnalyzeSubscriptions = async () => {
@@ -60,7 +70,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const { monthlyTotal } = React.useMemo(() => {
     return subscriptions.reduce(
       (acc, sub) => {
-        if (!sub.isFreeTrial) {
+        if (!sub.isFreeTrial && sub.status !== 'paused') {
           const monthlyPrice = sub.billingCycle === 'yearly' ? sub.price / 12 : sub.price;
           acc.monthlyTotal += monthlyPrice;
         }
@@ -75,6 +85,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const upcomingRenewals = React.useMemo(() => {
     const now = new Date();
     return subscriptions
+      .filter(sub => sub.status !== 'paused')
       .map(sub => ({...sub, daysUntilRenewal: differenceInDays(sub.renewalDate, now)}))
       .filter(sub => sub.daysUntilRenewal <= 30 && isBefore(now, sub.renewalDate))
       .sort((a, b) => a.daysUntilRenewal - b.daysUntilRenewal);
@@ -83,7 +94,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const expenseByCategory = React.useMemo(() => {
      const categories: Record<string, number> = { Entertainment: 0, Work: 0, Lifestyle: 0, Utilities: 0, Education: 0, Other: 0 };
      subscriptions.forEach(sub => {
-       if (!sub.isFreeTrial) {
+       if (!sub.isFreeTrial && sub.status !== 'paused') {
          const monthlyPrice = sub.billingCycle === 'yearly' ? sub.price / 12 : sub.price;
          categories[sub.category] = (categories[sub.category] || 0) + monthlyPrice;
        }
@@ -169,6 +180,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                   <TableHead>Category</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                   <TableHead className="text-right">Renewal Date</TableHead>
+                  <TableHead className="text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -177,9 +189,10 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                   const daysUntilRenewal = differenceInDays(sub.renewalDate, new Date());
                   const priceIncreased = sub.previousPrice && sub.price > sub.previousPrice;
                   const priceDecreased = sub.previousPrice && sub.price < sub.previousPrice;
+                  const isPaused = sub.status === 'paused';
                   
                   return (
-                    <TableRow key={sub.id}>
+                    <TableRow key={sub.id} className={cn(isPaused && 'opacity-50')}>
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-3">
                           {logo ? (
@@ -195,7 +208,10 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                               )}
                               <div className='flex flex-col'>
                                   <span>{sub.name}</span>
-                                  {sub.isFreeTrial && <Badge variant="secondary" className="w-fit mt-1">Free Trial</Badge>}
+                                  <div className="flex items-center gap-2">
+                                    {sub.isFreeTrial && <Badge variant="secondary" className="w-fit mt-1">Free Trial</Badge>}
+                                    {isPaused && <Badge variant="outline" className="w-fit mt-1">Paused</Badge>}
+                                  </div>
                               </div>
                           </div>
                         </div>
@@ -234,13 +250,25 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                       <TableCell className="text-right">
                         <div className='flex flex-col items-end'>
                           <span>{format(sub.renewalDate, 'MMM dd, yyyy')}</span>
-                          {daysUntilRenewal >= 0 && daysUntilRenewal <= 7 && (
+                          {daysUntilRenewal >= 0 && daysUntilRenewal <= 7 && !isPaused && (
                               <span className='text-xs text-destructive flex items-center gap-1'><AlertCircle className="w-3 h-3"/>Renews in {daysUntilRenewal} days</span>
                           )}
-                           {sub.autoExpiryAlert && (
+                           {sub.autoExpiryAlert && !isPaused && (
                               <span className='text-xs text-amber-600 flex items-center gap-1'><FileWarning className="w-3 h-3"/>Alert set</span>
                           )}
                         </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button variant="ghost" size="icon" onClick={() => handlePauseToggle(sub.id)}>
+                              {isPaused ? <PlayCircle className="w-5 h-5 text-emerald-500" /> : <PauseCircle className="w-5 h-5 text-muted-foreground" />}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{isPaused ? 'Resume' : 'Pause'} Subscription</p>
+                          </TooltipContent>
+                        </Tooltip>
                       </TableCell>
                     </TableRow>
                   );

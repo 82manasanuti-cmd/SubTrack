@@ -51,7 +51,7 @@ const formSchema = z.object({
 type AddSubscriptionSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAddSubscription: (subscription: Subscription) => void;
+  onAddSubscription: (subscription: Omit<Subscription, 'id' | 'status'>) => void;
 };
 
 export function AddSubscriptionSheet({
@@ -73,11 +73,7 @@ export function AddSubscriptionSheet({
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const newSubscription: Subscription = {
-      id: crypto.randomUUID(),
-      ...values,
-    };
-    onAddSubscription(newSubscription);
+    onAddSubscription({ id: crypto.randomUUID(), ...values });
     onOpenChange(false);
     form.reset();
   }

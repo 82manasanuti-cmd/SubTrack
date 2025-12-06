@@ -10,4 +10,5 @@ export type Subscription = {
   usage?: 'most' | 'minimal' | 'least';
   isFreeTrial?: boolean;
   autoExpiryAlert?: string;
+  status?: 'active' | 'paused';
 };
