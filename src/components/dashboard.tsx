@@ -13,17 +13,14 @@ import { AddSubscriptionSheet } from './add-subscription-sheet';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import { CategoryIcon } from './icons';
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, LabelList } from 'recharts';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeFreeTrials } from '@/lib/actions';
-import { Calendar } from '@/components/ui/calendar';
 
 export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subscription[] }) {
   const [subscriptions, setSubscriptions] = React.useState<Subscription[]>(initialSubscriptions);
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const { toast } = useToast();
-  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
 
   const handleAddSubscription = (newSubscription: Subscription) => {
     setSubscriptions(prev => [...prev, newSubscription].sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()));
@@ -93,10 +90,6 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
      return Object.entries(categories).map(([name, total]) => ({ name, total })).filter(c => c.total > 0).sort((a,b) => b.total - a.total);
   }, [subscriptions]);
 
-  const renewalDates = React.useMemo(() => {
-    return subscriptions.map(sub => sub.renewalDate);
-  }, [subscriptions]);
-
   return (
     <div className="w-full max-w-7xl mx-auto p-4 md:p-8">
       <header className="flex items-center justify-between mb-8">
@@ -155,32 +148,6 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
           </Card>
         </div>
         
-        <Card>
-          <Calendar
-            mode="single"
-            selected={selectedDate}
-            onSelect={setSelectedDate}
-            modifiers={{ renewal: renewalDates }}
-            modifiersClassNames={{
-              renewal: 'bg-primary text-primary-foreground',
-              today: 'bg-accent text-accent-foreground',
-            }}
-            className="p-0"
-            classNames={{
-              months: "flex flex-col sm:flex-row",
-              month: "space-y-4 w-full",
-              table: "w-full border-collapse",
-              head_row: "flex border-b",
-              head_cell: "text-muted-foreground w-full text-center font-normal text-sm p-2",
-              row: "flex w-full mt-2",
-              cell: "h-24 w-full text-center text-sm p-1 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20 border",
-              day: 'h-full w-full p-1 font-normal aria-selected:opacity-100 flex justify-end',
-              day_selected: 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground rounded-full',
-              day_today: 'bg-accent text-accent-foreground rounded-full',
-            }}
-          />
-        </Card>
-
         <Card>
           <CardHeader>
             <CardTitle>All Subscriptions</CardTitle>
