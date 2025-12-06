@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2 } from 'lucide-react';
+import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { format, differenceInDays, isBefore } from 'date-fns';
 import { formatCurrency } from '@/lib/utils';
 import { AddSubscriptionSheet } from './add-subscription-sheet';
@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { CategoryIcon } from './icons';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeFreeTrials } from '@/lib/actions';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subscription[] }) {
   const [subscriptions, setSubscriptions] = React.useState<Subscription[]>(initialSubscriptions);
@@ -91,6 +92,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   }, [subscriptions]);
 
   return (
+    <TooltipProvider>
     <div className="w-full max-w-7xl mx-auto p-4 md:p-8">
       <header className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-3">
@@ -167,6 +169,8 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                 {subscriptions.map(sub => {
                   const logo = PlaceHolderImages.find(p => p.id === sub.name.toLowerCase().replace(/[\s+]/g, ''));
                   const daysUntilRenewal = differenceInDays(sub.renewalDate, new Date());
+                  const priceIncreased = sub.previousPrice && sub.price > sub.previousPrice;
+                  const priceDecreased = sub.previousPrice && sub.price < sub.previousPrice;
                   
                   return (
                     <TableRow key={sub.id}>
@@ -191,7 +195,31 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                           {sub.category}
                          </Badge>
                        </TableCell>
-                      <TableCell className="text-right">{formatCurrency(sub.price)}<span className='text-muted-foreground'>/{sub.billingCycle === 'monthly' ? 'mo' : 'yr'}</span></TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          {priceIncreased && (
+                            <Tooltip>
+                              <TooltipTrigger>
+                                <ArrowUpCircle className="w-4 h-4 text-destructive" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Price increased from {formatCurrency(sub.previousPrice!)}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                           {priceDecreased && (
+                            <Tooltip>
+                              <TooltipTrigger>
+                                <ArrowDownCircle className="w-4 h-4 text-emerald-500" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Price decreased from {formatCurrency(sub.previousPrice!)}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                          <span>{formatCurrency(sub.price)}</span><span className='text-muted-foreground'>/{sub.billingCycle === 'monthly' ? 'mo' : 'yr'}</span>
+                        </div>
+                      </TableCell>
                       <TableCell className="text-right">
                         <div className='flex flex-col items-end'>
                           <span>{format(sub.renewalDate, 'MMM dd, yyyy')}</span>
@@ -217,5 +245,6 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
         onAddSubscription={handleAddSubscription}
       />
     </div>
+    </TooltipProvider>
   );
 }
