@@ -82,7 +82,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   }, [subscriptions]);
   
   const expenseByCategory = React.useMemo(() => {
-     const categories: Record<string, number> = { Entertainment: 0, Work: 0, Lifestyle: 0, Utilities: 0, Other: 0 };
+     const categories: Record<string, number> = { Entertainment: 0, Work: 0, Lifestyle: 0, Utilities: 0, Education: 0, Other: 0 };
      subscriptions.forEach(sub => {
        if (!sub.isFreeTrial) {
          const monthlyPrice = sub.billingCycle === 'yearly' ? sub.price / 12 : sub.price;

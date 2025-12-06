@@ -81,6 +81,6 @@ export const initialSubscriptions: Subscription[] = [
     billingCycle: 'monthly',
     renewalDate: new Date('2024-09-10'),
     paymentMethod: 'Google Play',
-    category: 'Work',
+    category: 'Education',
   },
 ];

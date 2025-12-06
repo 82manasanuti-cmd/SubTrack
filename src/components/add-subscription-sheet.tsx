@@ -42,7 +42,7 @@ const formSchema = z.object({
   billingCycle: z.enum(['monthly', 'yearly']),
   renewalDate: z.date(),
   paymentMethod: z.string().min(2, { message: 'Payment method is required.' }),
-  category: z.enum(['Entertainment', 'Work', 'Lifestyle', 'Utilities', 'Other']),
+  category: z.enum(['Entertainment', 'Work', 'Lifestyle', 'Utilities', 'Education', 'Other']),
   isFreeTrial: z.boolean().default(false),
 });
 
@@ -191,6 +191,7 @@ export function AddSubscriptionSheet({
                       <SelectItem value="Work">Work</SelectItem>
                       <SelectItem value="Lifestyle">Lifestyle</SelectItem>
                       <SelectItem value="Utilities">Utilities</SelectItem>
+                      <SelectItem value="Education">Education</SelectItem>
                       <SelectItem value="Other">Other</SelectItem>
                     </SelectContent>
                   </Select>

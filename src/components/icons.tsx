@@ -1,4 +1,4 @@
-import { Clapperboard, Briefcase, Dumbbell, Wrench, Shapes, type LucideProps } from 'lucide-react';
+import { Clapperboard, Briefcase, Dumbbell, Wrench, Shapes, GraduationCap, type LucideProps } from 'lucide-react';
 import type { Subscription } from '@/lib/types';
 
 const categoryIcons: Record<Subscription['category'], React.ElementType> = {
@@ -6,6 +6,7 @@ const categoryIcons: Record<Subscription['category'], React.ElementType> = {
   Work: Briefcase,
   Lifestyle: Dumbbell,
   Utilities: Wrench,
+  Education: GraduationCap,
   Other: Shapes,
 };
 
