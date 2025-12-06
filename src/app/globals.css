@@ -35,7 +35,7 @@ body {
     --chart-5: 295 70% 85%;
   }
 
-  .dark {
+  /* .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
     --card: 222.2 84% 4.9%;
@@ -60,7 +60,7 @@ body {
     --chart-3: 260 90% 70%;
     --chart-4: 285 80% 80%;
     --chart-5: 295 70% 85%;
-  }
+  } */
 }
 
 @layer base {
