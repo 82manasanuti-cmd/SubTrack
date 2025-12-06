@@ -24,8 +24,8 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const { toast } = useToast();
 
-  const handleAddSubscription = (newSubscription: Subscription) => {
-    setSubscriptions(prev => [...prev, { ...newSubscription, status: 'active' }].sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()));
+  const handleAddSubscription = (newSubscription: Omit<Subscription, 'id' | 'status'>) => {
+    setSubscriptions(prev => [...prev, { ...newSubscription, id: crypto.randomUUID(), status: 'active' }].sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime()));
   };
 
   const handlePauseToggle = (id: string) => {
@@ -201,7 +201,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
               </TableHeader>
               <TableBody>
                 {subscriptions.map(sub => {
-                  const logo = PlaceHolderImages.find(p => p.id === sub.name.toLowerCase().replace(/[\s+]/g, ''));
+                  const logo = PlaceHolderImages.find(p => p.id === sub.name.toLowerCase().replace(/[\\s+]/g, ''));
                   const daysUntilRenewal = differenceInDays(sub.renewalDate, new Date());
                   const priceIncreased = sub.previousPrice && sub.price > sub.previousPrice;
                   const priceDecreased = sub.previousPrice && sub.price < sub.previousPrice;
@@ -233,7 +233,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                         </div>
                       </TableCell>
                        <TableCell>
-                        {sub.plans && sub.plans.length > 0 ? (
+                        {sub.plans && sub.plans.length > 1 ? (
                            <Popover>
                             <PopoverTrigger asChild>
                               <Button variant="ghost" className="flex items-center gap-1">

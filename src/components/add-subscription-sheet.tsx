@@ -66,7 +66,6 @@ export function AddSubscriptionSheet({
   onOpenChange,
   onAddSubscription,
 }: AddSubscriptionSheetProps) {
-  const [plans, setPlans] = useState([{ name: 'Default', price: 0 }]);
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -97,7 +96,6 @@ export function AddSubscriptionSheet({
     const selectedPlan = values.plans.find(p => p.name === selectedPlanName);
     
     onAddSubscription({ 
-        id: crypto.randomUUID(), 
         ...values,
         price: selectedPlan?.price || 0,
         selectedPlan: selectedPlanName,
