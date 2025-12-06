@@ -225,7 +225,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                 <CardTitle>Subscription Calendar</CardTitle>
                 <CardDescription>Your upcoming renewal dates.</CardDescription>
               </CardHeader>
-              <CardContent className="flex justify-center">
+              <CardContent className="flex justify-center p-0">
                 <Calendar
                   mode="single"
                   selected={selectedDate}
@@ -237,7 +237,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                       backgroundColor: 'hsl(var(--primary))',
                     },
                   }}
-                  className="rounded-md border"
+                  className="rounded-md"
                 />
               </CardContent>
             </Card>
@@ -280,5 +280,3 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
     </div>
   );
 }
-
-    
