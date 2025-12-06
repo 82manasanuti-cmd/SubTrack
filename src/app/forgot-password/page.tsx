@@ -67,9 +67,9 @@ export default function ForgotPasswordPage() {
             </Button>
           </form>
           <div className="mt-4 text-center text-sm">
-            Remembered your password?{" "}
-            <Link href="/login" className="underline">
-              Login
+            Return to{" "}
+            <Link href="/signup" className="underline">
+              Sign up / Sign in
             </Link>
           </div>
         </CardContent>
