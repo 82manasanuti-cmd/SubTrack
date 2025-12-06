@@ -25,12 +25,34 @@
         "username",
         "email"
       ]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores public profile information for a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The user's unique ID, matching their Auth UID."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's public display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        }
+      },
+      "required": ["id", "email"]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {
@@ -38,11 +60,11 @@
       {
         "path": "/users/{userId}",
         "definition": {
-          "entityName": "user",
+          "entityName": "userProfile",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/entities/UserProfile"
           },
-          "description": "Stores user profile information. The 'userId' parameter corresponds to the Firebase Auth UID. Serves as the root for user-owned data. Includes denormalized 'userId' as 'ownerId' for authorization independence.",
+          "description": "Stores user profile information. The 'userId' parameter corresponds to the Firebase Auth UID. Serves as the root for user-owned data.",
           "params": [
             {
               "name": "userId",
