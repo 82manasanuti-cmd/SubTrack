@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle, PauseCircle, PlayCircle } from 'lucide-react';
+import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle, PauseCircle, PlayCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { format, differenceInDays, isBefore } from 'date-fns';
 import { formatCurrency, cn } from '@/lib/utils';
 import { AddSubscriptionSheet } from './add-subscription-sheet';
@@ -16,6 +16,7 @@ import { CategoryIcon } from './icons';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeFreeTrials } from '@/lib/actions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
 export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subscription[] }) {
   const [subscriptions, setSubscriptions] = React.useState<Subscription[]>(initialSubscriptions);
@@ -65,6 +66,20 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
         description: result.error || "An unknown error occurred.",
       });
     }
+  };
+
+  const handlePlanChange = (subscriptionId: string, planName: string) => {
+    setSubscriptions(prev =>
+      prev.map(sub => {
+        if (sub.id === subscriptionId) {
+          const newPlan = sub.plans?.find(p => p.name === planName);
+          if (newPlan) {
+            return { ...sub, selectedPlan: planName, price: newPlan.price };
+          }
+        }
+        return sub;
+      })
+    );
   };
 
   const { monthlyTotal } = React.useMemo(() => {
@@ -177,6 +192,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
+                  <TableHead>Plan</TableHead>
                   <TableHead>Category</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                   <TableHead className="text-right">Renewal Date</TableHead>
@@ -215,6 +231,32 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                               </div>
                           </div>
                         </div>
+                      </TableCell>
+                       <TableCell>
+                        {sub.plans && sub.plans.length > 0 ? (
+                           <Popover>
+                            <PopoverTrigger asChild>
+                              <Button variant="ghost" className="flex items-center gap-1">
+                                {sub.selectedPlan}
+                                <ChevronDown className="w-4 h-4" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-48 p-1">
+                              {sub.plans.map(plan => (
+                                <Button
+                                  key={plan.name}
+                                  variant="ghost"
+                                  className="w-full justify-start"
+                                  onClick={() => handlePlanChange(sub.id, plan.name)}
+                                >
+                                  {plan.name}
+                                </Button>
+                              ))}
+                            </PopoverContent>
+                          </Popover>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
                       </TableCell>
                        <TableCell>
                          <Badge variant="outline" className="flex items-center gap-2 w-fit">

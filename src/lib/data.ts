@@ -4,7 +4,12 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '1',
     name: 'Netflix',
-    price: 17.99,
+    price: 199,
+    plans: [
+      { name: '1 Person', price: 199 },
+      { name: '4 People', price: 799 },
+    ],
+    selectedPlan: '1 Person',
     previousPrice: 15.49,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-15'),

@@ -29,17 +29,24 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { CalendarIcon, PlusCircle } from 'lucide-react';
+import { CalendarIcon, PlusCircle, Trash2 } from 'lucide-react';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Checkbox } from './ui/checkbox';
-import type { Subscription } from '@/lib/types';
+import type { Subscription, SubscriptionPlan } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import { useState } from 'react';
+
+const planSchema = z.object({
+  name: z.string().min(1, { message: "Plan name is required."}),
+  price: z.coerce.number().min(0, { message: 'Price must be a positive number.' }),
+});
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  price: z.coerce.number().min(0, { message: 'Price must be a positive number.' }),
+  plans: z.array(planSchema).min(1, { message: 'At least one plan is required.'}),
+  selectedPlan: z.string().optional(),
   billingCycle: z.enum(['monthly', 'yearly']),
   renewalDate: z.date(),
   paymentMethod: z.string().min(2, { message: 'Payment method is required.' }),
@@ -59,11 +66,13 @@ export function AddSubscriptionSheet({
   onOpenChange,
   onAddSubscription,
 }: AddSubscriptionSheetProps) {
+  const [plans, setPlans] = useState([{ name: 'Default', price: 0 }]);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      price: 0,
+      plans: [{ name: 'Default', price: 0 }],
       billingCycle: 'monthly',
       renewalDate: new Date(),
       paymentMethod: '',
@@ -72,11 +81,32 @@ export function AddSubscriptionSheet({
     },
   });
 
+  const handleAddPlan = () => {
+    const currentPlans = form.getValues('plans');
+    form.setValue('plans', [...currentPlans, { name: '', price: 0 }]);
+  };
+
+  const handleRemovePlan = (index: number) => {
+    const currentPlans = form.getValues('plans');
+    form.setValue('plans', currentPlans.filter((_, i) => i !== index));
+  };
+
+
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onAddSubscription({ id: crypto.randomUUID(), ...values });
+    const selectedPlanName = values.selectedPlan || values.plans[0].name;
+    const selectedPlan = values.plans.find(p => p.name === selectedPlanName);
+    
+    onAddSubscription({ 
+        id: crypto.randomUUID(), 
+        ...values,
+        price: selectedPlan?.price || 0,
+        selectedPlan: selectedPlanName,
+    });
     onOpenChange(false);
     form.reset();
   }
+
+  const watchedPlans = form.watch('plans');
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -102,20 +132,80 @@ export function AddSubscriptionSheet({
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
+
+            <div>
+              <FormLabel>Pricing Plans</FormLabel>
+              <div className="space-y-2 mt-2">
+              {watchedPlans.map((plan, index) => (
+                <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                    <FormField
+                        control={form.control}
+                        name={`plans.${index}.name`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormControl>
+                                    <Input placeholder="Plan name (e.g. Personal)" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name={`plans.${index}.price`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormControl>
+                                    <Input type="number" placeholder="e.g., 15.99" {...field} />
+                                </FormControl>
+                                 <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleRemovePlan(index)}
+                        disabled={watchedPlans.length <= 1}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
+              ))}
+              </div>
+               <Button type="button" variant="outline" size="sm" onClick={handleAddPlan} className="mt-2">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Plan
+              </Button>
+            </div>
+            
+            {watchedPlans && watchedPlans.length > 1 && (
+                <FormField
                 control={form.control}
-                name="price"
+                name="selectedPlan"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="e.g., 15.99" {...field} />
-                    </FormControl>
+                    <FormLabel>Default Plan</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select the default plan" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {watchedPlans.map((plan) => (
+                          <SelectItem key={plan.name} value={plan.name}>{plan.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+            )}
+            
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="billingCycle"
