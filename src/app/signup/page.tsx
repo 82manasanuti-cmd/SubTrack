@@ -1,4 +1,5 @@
 
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import {
@@ -66,8 +67,8 @@ export default function SignupPage() {
               <Label htmlFor="password">Password</Label>
               <Input id="password" type="password" />
             </div>
-            <Button type="submit" className="w-full">
-              Create an account
+            <Button type="submit" className="w-full" asChild>
+              <Link href="/dashboard">Create an account</Link>
             </Button>
           </div>
           <Separator className="my-4" />
@@ -78,7 +79,7 @@ export default function SignupPage() {
 
           <div className="mt-4 text-center text-sm">
             Already have an account?{" "}
-            <Link href="/login" className="underline">
+            <Link href="/" className="underline">
               Login
             </Link>
           </div>
