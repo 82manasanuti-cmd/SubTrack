@@ -1,61 +1,55 @@
 {
   "placeholderImages": [
     {
-      "id": "netflix",
+      "id": "netflix-4",
       "description": "Netflix logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/netflix-4.svg",
       "imageHint": "logo"
     },
     {
-      "id": "spotify",
+      "id": "spotify-2",
       "description": "Spotify logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/spotify-2.svg",
       "imageHint": "logo music"
     },
     {
-      "id": "dropbox",
-      "description": "Dropbox logo",
-      "imageUrl": "https://cdn.worldvectorlogo.com/logos/dropbox-3.svg",
-      "imageHint": "logo cloud"
-    },
-    {
-      "id": "planetfitness",
+      "id": "planet-fitness",
       "description": "Planet Fitness logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/planet-fitness.svg",
       "imageHint": "dumbbell fitness"
     },
     {
-      "id": "adobe",
+      "id": "adobe-creative-cloud-2020",
       "description": "Adobe Creative Cloud logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/adobe-creative-cloud-2020.svg",
       "imageHint": "logo design"
     },
     {
-      "id": "disneyplus",
+      "id": "disney--1",
       "description": "Disney+ logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/disney--1.svg",
       "imageHint": "logo movie"
     },
     {
-      "id": "icloud",
+      "id": "icloud-1",
       "description": "iCloud logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/icloud-1.svg",
       "imageHint": "cloud storage"
     },
     {
-      "id": "hbo",
+      "id": "hbo-max",
       "description": "HBO Max logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/hbo-max.svg",
       "imageHint": "logo entertainment"
     },
     {
-      "id": "youtube",
+      "id": "youtube-premium",
       "description": "YouTube Premium logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/youtube-premium.svg",
       "imageHint": "logo video"
     },
     {
-      "id": "duolingo",
+      "id": "duolingo-logo",
       "description": "Duolingo logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/duolingo-logo.svg",
       "imageHint": "logo education"

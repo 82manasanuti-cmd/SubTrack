@@ -23,13 +23,13 @@ import { useHydrationSafeDate } from '@/hooks/use-hydration-safe-date';
 const logoIdMap: Record<string, string> = {
   'Netflix': 'netflix',
   'Spotify Premium': 'spotify',
-  'Adobe Creative Cloud': 'adobe',
-  'iCloud+ 200GB': 'icloud',
-  'Planet Fitness': 'planetfitness',
-  'Disney+ (Annual)': 'disneyplus',
-  'HBO Max Trial': 'hbo',
-  'YouTube Premium': 'youtube',
-  'Duolingo': 'duolingo',
+  'Adobe Creative Cloud': 'adobe-creative-cloud-2020',
+  'iCloud+ 200GB': 'icloud-1',
+  'Planet Fitness': 'planet-fitness',
+  'Disney+ (Annual)': 'disney--1',
+  'HBO Max Trial': 'hbo-max',
+  'YouTube Premium': 'youtube-premium',
+  'Duolingo': 'duolingo-logo',
 };
 
 
