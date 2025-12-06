@@ -13,11 +13,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-export default function DashboardPage() {
+export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="flex justify-between items-center p-4">
-        <div></div>
+       <header className="flex items-center justify-between p-4 border-b">
+        <h1 className="text-xl font-bold">SubTrack</h1>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="icon" className="rounded-full">
