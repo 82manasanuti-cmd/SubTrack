@@ -9,9 +9,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { useAuth } from "@/firebase";
+import { getAuth, GoogleAuthProvider, signInWithPopup, UserCredential } from "firebase/auth";
+import { useAuth, useFirestore } from "@/firebase";
+import { doc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useUser } from "@/firebase";
@@ -48,6 +48,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export default function SignupPage() {
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
   const [isLoading, setIsLoading] = useState(false);
@@ -58,11 +59,23 @@ export default function SignupPage() {
     }
   }, [user, isUserLoading, router]);
 
+  const handleUserCreation = async (userCredential: UserCredential) => {
+    const user = userCredential.user;
+    if (user) {
+        const userRef = doc(firestore, "users", user.uid);
+        await setDoc(userRef, {
+            id: user.uid,
+            email: user.email,
+        }, { merge: true });
+    }
+  };
+
   const signInWithGoogle = async () => {
     setIsLoading(true);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const userCredential = await signInWithPopup(auth, provider);
+      await handleUserCreation(userCredential);
       // The useEffect above will handle the redirect
     } catch (error: any) {
       // Don't log an error if the user cancels the popup
