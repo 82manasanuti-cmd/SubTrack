@@ -96,7 +96,7 @@ export default function SignupPage() {
         <CardHeader>
           <CardTitle className="text-xl">Sign Up</CardTitle>
           <CardDescription>
-            Create an account to start tracking your subscriptions.
+            Create an account or sign in to start tracking your subscriptions.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -104,12 +104,6 @@ export default function SignupPage() {
              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <GoogleIcon className="mr-2 h-4 w-4" />}
               Sign up with Google
           </Button>
-          <div className="mt-4 text-center text-sm">
-            Already have an account?{" "}
-            <Link href="/login" className="underline">
-              Login
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>
