@@ -48,19 +48,26 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
 
 
   React.useEffect(() => {
-    if (!safeToday || upcomingRenewals.length === 0) return;
+    if (!safeToday) return;
+
+    const upcomingRenewals = subscriptions
+      .filter(sub => sub.status !== 'paused' && !sub.isFreeTrial && isBefore(safeToday, sub.renewalDate))
+      .map(sub => ({...sub, daysUntilRenewal: differenceInDays(sub.renewalDate, safeToday)}))
+      .filter(sub => sub.daysUntilRenewal <= 7)
+      .sort((a, b) => a.daysUntilRenewal - b.daysUntilRenewal);
+
+    if (upcomingRenewals.length === 0) return;
 
     const nextRenewal = upcomingRenewals.find(sub => {
         const snoozedUntil = snoozedSubs[sub.id];
-        // If it wasn't snoozed, or if the snooze period has passed, show the modal.
         return !snoozedUntil || isBefore(snoozedUntil, safeToday);
     });
 
-    if (nextRenewal && nextRenewal.daysUntilRenewal <= 7) {
+    if (nextRenewal) {
       setCurrentRenewalSub(nextRenewal);
       setRenewalModalOpen(true);
     }
-  }, [subscriptions, safeToday]); // Rerun when subs or date changes
+  }, [subscriptions, safeToday, snoozedSubs]);
 
 
   const handleAddSubscription = (newSubscription: Omit<Subscription, 'id' | 'status'>) => {
