@@ -31,7 +31,7 @@ export const initialSubscriptions: Subscription[] = [
     price: 119,
     previousPrice: 129,
     billingCycle: 'monthly',
-    renewalDate: new Date('2024-08-20'),
+    renewalDate: getFutureDate(5),
     paymentMethod: 'PayPal',
     category: 'Entertainment',
     usage: 'most',
@@ -40,7 +40,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '3',
     name: 'Adobe Creative Cloud',
-    price: 899,
+    price: 2394,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-05'),
     paymentMethod: 'Credit Card **** 5678',
@@ -63,7 +63,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '5',
     name: 'Planet Fitness',
-    price: 499,
+    price: 1299,
     billingCycle: 'monthly',
     renewalDate: new Date('2025-09-01'),
     paymentMethod: 'Bank Account **** 9012',
@@ -74,8 +74,8 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '6',
     name: 'Disney+ (Annual)',
-    price: 799,
-    previousPrice: 999,
+    price: 999,
+    previousPrice: 1499,
     billingCycle: 'yearly',
     renewalDate: new Date('2025-01-10'),
     paymentMethod: 'Credit Card **** 1234',
@@ -108,7 +108,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '9',
     name: 'Duolingo',
-    price: 599,
+    price: 799,
     billingCycle: 'yearly',
     renewalDate: new Date('2024-09-10'),
     paymentMethod: 'Google Play',
