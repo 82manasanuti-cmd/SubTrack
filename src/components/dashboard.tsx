@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle, PauseCircle, PlayCircle, ChevronDown } from 'lucide-react';
-import { format, differenceInDays, isBefore, addMonths, addYears } from 'date-fns';
+import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle, PauseCircle, PlayCircle, ChevronDown, Bell, CheckCircle } from 'lucide-react';
+import { format, differenceInDays, isBefore, addMonths, addYears, formatDistanceToNow } from 'date-fns';
 import { formatCurrency, cn } from '@/lib/utils';
 import { AddSubscriptionSheet } from './add-subscription-sheet';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -34,6 +34,12 @@ const logoIdMap: Record<string, string> = {
   'Amazon Prime Video': 'amazon-prime-video',
 };
 
+type Activity = {
+    id: string;
+    type: 'renewed' | 'snoozed';
+    subscriptionName: string;
+    timestamp: Date;
+};
 
 export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subscription[] }) {
   const [subscriptions, setSubscriptions] = React.useState<Subscription[]>(initialSubscriptions);
@@ -45,6 +51,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const [renewalModalOpen, setRenewalModalOpen] = React.useState(false);
   const [currentRenewalSub, setCurrentRenewalSub] = React.useState<Subscription | null>(null);
   const [snoozedSubs, setSnoozedSubs] = React.useState<Record<string, Date>>({});
+  const [activityLog, setActivityLog] = React.useState<Activity[]>([]);
 
 
   React.useEffect(() => {
@@ -169,11 +176,12 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
     least: 'bg-red-500',
   };
 
-    const handleSnooze = (subId: string) => {
+    const handleSnooze = (sub: Subscription) => {
         if (!safeToday) return;
         const tomorrow = new Date(safeToday);
         tomorrow.setDate(tomorrow.getDate() + 1);
-        setSnoozedSubs(prev => ({ ...prev, [subId]: tomorrow }));
+        setSnoozedSubs(prev => ({ ...prev, [sub.id]: tomorrow }));
+        setActivityLog(prev => [{ id: crypto.randomUUID(), type: 'snoozed', subscriptionName: sub.name, timestamp: new Date() }, ...prev].slice(0, 5));
         setRenewalModalOpen(false);
         toast({ title: 'Snoozed!', description: 'Reminder is snoozed for 24 hours.' });
     };
@@ -190,6 +198,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                     : s
             )
         );
+        setActivityLog(prev => [{ id: crypto.randomUUID(), type: 'renewed', subscriptionName: sub.name, timestamp: new Date() }, ...prev].slice(0, 5));
         setRenewalModalOpen(false);
         toast({ title: 'Renewed!', description: `${sub.name} has been marked as renewed.` });
     };
@@ -218,7 +227,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
       </header>
 
       <main className="grid gap-6">
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card>
             <CardHeader>
               <CardDescription>Total Monthly Spend</CardDescription>
@@ -248,6 +257,34 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                 </ul>
               ) : (
                 <p className="text-sm text-muted-foreground">No upcoming renewals.</p>
+              )}
+            </CardContent>
+          </Card>
+           <Card>
+            <CardHeader>
+              <CardTitle>Activity</CardTitle>
+              <CardDescription>Recent actions you've taken.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {activityLog.length > 0 ? (
+                <ul className="space-y-3">
+                  {activityLog.map(activity => (
+                    <li key={activity.id} className="flex items-center justify-between text-sm">
+                      <div className="flex items-center gap-2">
+                        {activity.type === 'renewed' ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Bell className="w-4 h-4 text-amber-500" />}
+                        <div>
+                            <span className="font-medium">{activity.subscriptionName}</span>
+                            <span className="text-muted-foreground ml-2">{activity.type}</span>
+                        </div>
+                      </div>
+                      <span className="text-muted-foreground">
+                        {formatDistanceToNow(activity.timestamp, { addSuffix: true })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">No recent activity.</p>
               )}
             </CardContent>
           </Card>
@@ -406,7 +443,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
                 open={renewalModalOpen}
                 onOpenChange={setRenewalModalOpen}
                 subscription={currentRenewalSub}
-                onSnooze={() => handleSnooze(currentRenewalSub.id)}
+                onSnooze={() => handleSnooze(currentRenewalSub)}
                 onMarkAsRenewed={() => handleMarkAsRenewed(currentRenewalSub)}
             />
         )}

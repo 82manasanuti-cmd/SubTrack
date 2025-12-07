@@ -19,8 +19,8 @@ type RenewalReminderDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   subscription: Subscription;
-  onSnooze: () => void;
-  onMarkAsRenewed: () => void;
+  onSnooze: (subscription: Subscription) => void;
+  onMarkAsRenewed: (subscription: Subscription) => void;
 };
 
 export function RenewalReminderDialog({
@@ -42,10 +42,10 @@ export function RenewalReminderDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
-            <Button variant="outline" onClick={onSnooze}>Snooze</Button>
+            <Button variant="outline" onClick={() => onSnooze(subscription)}>Snooze</Button>
           </AlertDialogCancel>
           <AlertDialogAction asChild>
-            <Button onClick={onMarkAsRenewed}>Mark as Renewed</Button>
+            <Button onClick={() => onMarkAsRenewed(subscription)}>Mark as Renewed</Button>
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
