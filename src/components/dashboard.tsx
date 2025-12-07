@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle, PauseCircle, PlayCircle, ChevronDown, ChevronUp } from 'lucide-react';
-import { format, differenceInDays, isBefore } from 'date-fns';
+import { AlertCircle, FileWarning, Loader2, PlusCircle, Sparkles, Wand2, ArrowUpCircle, ArrowDownCircle, PauseCircle, PlayCircle, ChevronDown } from 'lucide-react';
+import { format, differenceInDays, isBefore, addMonths, addYears } from 'date-fns';
 import { formatCurrency, cn } from '@/lib/utils';
 import { AddSubscriptionSheet } from './add-subscription-sheet';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -19,6 +19,7 @@ import { analyzeFreeTrials } from '@/lib/actions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useHydrationSafeDate } from '@/hooks/use-hydration-safe-date';
+import { RenewalReminderDialog } from './renewal-reminder-dialog';
 
 const logoIdMap: Record<string, string> = {
   'Netflix': 'netflix-4',
@@ -40,6 +41,26 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const { toast } = useToast();
   const safeToday = useHydrationSafeDate();
+
+  const [renewalModalOpen, setRenewalModalOpen] = React.useState(false);
+  const [currentRenewalSub, setCurrentRenewalSub] = React.useState<Subscription | null>(null);
+  const [snoozedSubs, setSnoozedSubs] = React.useState<Record<string, Date>>({});
+
+
+  React.useEffect(() => {
+    if (!safeToday || upcomingRenewals.length === 0) return;
+
+    const nextRenewal = upcomingRenewals.find(sub => {
+        const snoozedUntil = snoozedSubs[sub.id];
+        // If it wasn't snoozed, or if the snooze period has passed, show the modal.
+        return !snoozedUntil || isBefore(snoozedUntil, safeToday);
+    });
+
+    if (nextRenewal && nextRenewal.daysUntilRenewal <= 7) {
+      setCurrentRenewalSub(nextRenewal);
+      setRenewalModalOpen(true);
+    }
+  }, [subscriptions, safeToday]); // Rerun when subs or date changes
 
 
   const handleAddSubscription = (newSubscription: Omit<Subscription, 'id' | 'status'>) => {
@@ -118,7 +139,7 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
   const upcomingRenewals = React.useMemo(() => {
     if (!safeToday) return [];
     return subscriptions
-      .filter(sub => sub.status !== 'paused')
+      .filter(sub => sub.status !== 'paused' && !sub.isFreeTrial)
       .map(sub => ({...sub, daysUntilRenewal: differenceInDays(sub.renewalDate, safeToday)}))
       .filter(sub => sub.daysUntilRenewal <= 30 && isBefore(safeToday, sub.renewalDate))
       .sort((a, b) => a.daysUntilRenewal - b.daysUntilRenewal);
@@ -140,6 +161,31 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
     minimal: 'bg-yellow-500',
     least: 'bg-red-500',
   };
+
+    const handleSnooze = (subId: string) => {
+        if (!safeToday) return;
+        const tomorrow = new Date(safeToday);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        setSnoozedSubs(prev => ({ ...prev, [subId]: tomorrow }));
+        setRenewalModalOpen(false);
+        toast({ title: 'Snoozed!', description: 'Reminder is snoozed for 24 hours.' });
+    };
+
+    const handleMarkAsRenewed = (sub: Subscription) => {
+        const newRenewalDate = sub.billingCycle === 'monthly'
+            ? addMonths(sub.renewalDate, 1)
+            : addYears(sub.renewalDate, 1);
+
+        setSubscriptions(prev =>
+            prev.map(s =>
+                s.id === sub.id
+                    ? { ...s, renewalDate: newRenewalDate, previousPrice: s.price }
+                    : s
+            )
+        );
+        setRenewalModalOpen(false);
+        toast({ title: 'Renewed!', description: `${sub.name} has been marked as renewed.` });
+    };
 
   return (
     <TooltipProvider>
@@ -348,6 +394,15 @@ export function Dashboard({ initialSubscriptions }: { initialSubscriptions: Subs
         onOpenChange={setIsSheetOpen}
         onAddSubscription={handleAddSubscription}
       />
+        {currentRenewalSub && (
+            <RenewalReminderDialog
+                open={renewalModalOpen}
+                onOpenChange={setRenewalModalOpen}
+                subscription={currentRenewalSub}
+                onSnooze={() => handleSnooze(currentRenewalSub.id)}
+                onMarkAsRenewed={() => handleMarkAsRenewed(currentRenewalSub)}
+            />
+        )}
     </div>
     </TooltipProvider>
   );
