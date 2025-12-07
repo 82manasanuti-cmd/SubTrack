@@ -53,6 +53,12 @@
       "description": "Duolingo logo",
       "imageUrl": "https://cdn.worldvectorlogo.com/logos/duolingo-logo.svg",
       "imageHint": "logo education"
+    },
+    {
+      "id": "amazon-prime-video",
+      "description": "Amazon Prime Video logo",
+      "imageUrl": "https://cdn.worldvectorlogo.com/logos/amazon-prime-video.svg",
+      "imageHint": "logo movie"
     }
   ]
 }

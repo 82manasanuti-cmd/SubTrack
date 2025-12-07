@@ -30,6 +30,7 @@ const logoIdMap: Record<string, string> = {
   'HBO Max Trial': 'hbo-max',
   'YouTube Premium': 'youtube-premium',
   'Duolingo': 'duolingo-logo',
+  'Amazon Prime Video': 'amazon-prime-video',
 };
 
 
