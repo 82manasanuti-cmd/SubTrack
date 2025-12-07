@@ -1,6 +1,12 @@
 
 import type { Subscription } from './types';
 
+function getFutureDate(days: number): Date {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date;
+}
+
 export const initialSubscriptions: Subscription[] = [
   {
     id: '1',
@@ -34,7 +40,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '3',
     name: 'Adobe Creative Cloud',
-    price: 1299,
+    price: 899,
     billingCycle: 'monthly',
     renewalDate: new Date('2024-08-05'),
     paymentMethod: 'Credit Card **** 5678',
@@ -57,7 +63,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '5',
     name: 'Planet Fitness',
-    price: 799,
+    price: 499,
     billingCycle: 'monthly',
     renewalDate: new Date('2025-09-01'),
     paymentMethod: 'Bank Account **** 9012',
@@ -68,8 +74,8 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '6',
     name: 'Disney+ (Annual)',
-    price: 999,
-    previousPrice: 1599,
+    price: 799,
+    previousPrice: 999,
     billingCycle: 'yearly',
     renewalDate: new Date('2025-01-10'),
     paymentMethod: 'Credit Card **** 1234',
@@ -82,7 +88,7 @@ export const initialSubscriptions: Subscription[] = [
     name: 'HBO Max Trial',
     price: 0,
     billingCycle: 'monthly',
-    renewalDate: new Date('2024-07-30'),
+    renewalDate: getFutureDate(15),
     paymentMethod: 'Credit Card **** 5678',
     category: 'Entertainment',
     isFreeTrial: true,
@@ -102,7 +108,7 @@ export const initialSubscriptions: Subscription[] = [
   {
     id: '9',
     name: 'Duolingo',
-    price: 799,
+    price: 599,
     billingCycle: 'yearly',
     renewalDate: new Date('2024-09-10'),
     paymentMethod: 'Google Play',
